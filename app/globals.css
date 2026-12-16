@@ -1,0 +1,52 @@
+@property --topo { syntax: "<color>"; inherits: true; initial-value: #f5f5f7; }
+@property --base { syntax: "<color>"; inherits: true; initial-value: #e8eaf0; }
+
+:root {
+  color-scheme: light dark;
+  --topo: #f5f5f7; --base: #e6e9f0;
+  --texto: #1d1d1f; --texto-2: #56565b;
+  --linha: rgba(0, 0, 0, 0.12); --grupo: rgba(255, 255, 255, 0.6);
+  --vidro: rgba(255, 255, 255, 0.62); --vidro-borda: rgba(255, 255, 255, 0.9);
+  --vidro-solido: #ffffff; --sombra: 0 10px 34px rgba(20, 30, 60, 0.14);
+  --botao: #0066cc; --botao-texto: #ffffff; --foco: #0066cc;
+  transition: --topo 0.7s ease, --base 0.7s ease;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --topo: #000000; --base: #16181f;
+    --texto: #f5f5f7; --texto-2: #a9a9b0;
+    --linha: rgba(255, 255, 255, 0.16); --grupo: rgba(255, 255, 255, 0.07);
+    --vidro: rgba(60, 62, 72, 0.55); --vidro-borda: rgba(255, 255, 255, 0.22);
+    --vidro-solido: #2c2c30; --sombra: 0 10px 34px rgba(0, 0, 0, 0.45);
+    --foco: #6cb4ff;
+  }
+}
+
+/* O céu: a tela assume a cor do tempo na cidade buscada. */
+:root[data-ceu] {
+  color-scheme: dark;
+  --texto: #ffffff; --texto-2: rgba(255, 255, 255, 0.86);
+  --linha: rgba(255, 255, 255, 0.22); --grupo: rgba(0, 0, 0, 0.14);
+  --vidro: rgba(255, 255, 255, 0.13); --vidro-borda: rgba(255, 255, 255, 0.38);
+  --vidro-solido: #33414f; --sombra: 0 10px 34px rgba(0, 0, 0, 0.22);
+  --botao: #ffffff; --botao-texto: #14304f; --foco: #ffffff;
+}
+:root[data-ceu="limpo"] { --topo: #174f91; --base: #2a6096; }
+:root[data-ceu="nublado"] { --topo: #43546a; --base: #4f5d6c; }
+:root[data-ceu="chuva"] { --topo: #26384c; --base: #465a6d; }
+:root[data-ceu="trovoada"] { --topo: #1f2036; --base: #454363; }
+:root[data-ceu="noite"] { --topo: #090e22; --base: #27335c; }
+
+* { box-sizing: border-box; }
+html { min-height: 100%; background: linear-gradient(var(--topo), var(--base)) fixed; }
+body {
+  margin: 0; color: var(--texto); background: transparent;
+  font: 400 1.0625rem/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, :root { transition: none !important; animation: none !important; }
+}
