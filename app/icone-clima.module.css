@@ -1,0 +1,10 @@
+.sol { fill: var(--sol); stroke: var(--sol); stroke-width: 5; stroke-linecap: round; }
+.sol circle { stroke: none; }
+.lua { fill: var(--lua); }
+.nuvem { fill: var(--nuvem); stroke: var(--nuvem-borda); stroke-width: 2; }
+.nuvemFundo { fill: var(--nuvem-fundo); }
+.gota { stroke: var(--gota); stroke-width: 4.5; stroke-linecap: round; }
+.floco { stroke: var(--gota); stroke-width: 2.4; stroke-linecap: round; }
+.nevoa { stroke: var(--nevoa); stroke-width: 4.5; stroke-linecap: round; }
+.raio { fill: var(--sol); stroke: var(--nuvem-borda); stroke-width: 1.5; stroke-linejoin: round; }
+.granizo { fill: var(--gota); }

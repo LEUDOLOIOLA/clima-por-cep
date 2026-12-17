@@ -44,7 +44,8 @@ O navegador só conversa com as rotas da própria aplicação. As três chamadas
 - **SQL parametrizado.** As consultas usam os tagged templates do driver, sem concatenar a entrada do usuário.
 - **Segredo só no servidor.** `DATABASE_URL` é lida por `process.env` em `lib/db.ts`, usado apenas pelas rotas de API.
 - **Função perto do banco.** As funções rodam em `pdx1`, e o banco fica em `us-west-2`, ambos no Oregon.
-- **Tema pelo clima.** O código WMO e o campo `is_day` definem `data-ceu` no `<html>`, e as cores mudam por variáveis CSS. O CSS também atende a `prefers-reduced-motion`, `prefers-reduced-transparency` e `prefers-contrast`.
+- **Tema claro e escuro.** A página segue `prefers-color-scheme`. O código WMO define o ícone e, com o `is_day`, o `data-ceu` do cartão, que muda de cor por variáveis CSS nos dois temas. O CSS também atende a `prefers-reduced-motion` e `prefers-contrast`.
+- **Fonte no próprio site.** A Outfit vem do pacote `@fontsource-variable/outfit`, sem chamada a servidores externos.
 
 ## API
 
@@ -105,6 +106,8 @@ app/
   page.tsx                  interface (client component)
   page.module.css           estilos da página
   globals.css               tokens de cor e temas do céu
+  icone-clima.tsx           ícones SVG por tipo de tempo
+  icone-clima.module.css    cores dos ícones
   layout.tsx                metadados e viewport
   manifest.ts               manifesto do PWA
   icone/[tamanho]/route.tsx ícones PNG gerados no build
@@ -114,7 +117,7 @@ lib/
   cep.ts                    normalização e validação do CEP
   db.ts                     conexão com o Neon
   estados.ts                UFs e comparação sem acentos
-  weather-codes.ts          códigos WMO em português
+  weather-codes.ts          códigos WMO em português e tipos de tempo
 ```
 
 ## Como rodar

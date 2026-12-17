@@ -1,52 +1,61 @@
-@property --topo { syntax: "<color>"; inherits: true; initial-value: #f5f5f7; }
-@property --base { syntax: "<color>"; inherits: true; initial-value: #e8eaf0; }
-
+/* Paleta: azul de céu para a estrutura, amarelo de sol só nos ícones. */
 :root {
   color-scheme: light dark;
-  --topo: #f5f5f7; --base: #e6e9f0;
-  --texto: #1d1d1f; --texto-2: #56565b;
-  --linha: rgba(0, 0, 0, 0.12); --grupo: rgba(255, 255, 255, 0.6);
-  --vidro: rgba(255, 255, 255, 0.62); --vidro-borda: rgba(255, 255, 255, 0.9);
-  --vidro-solido: #ffffff; --sombra: 0 10px 34px rgba(20, 30, 60, 0.14);
-  --botao: #0066cc; --botao-texto: #ffffff; --foco: #0066cc;
-  transition: --topo 0.7s ease, --base 0.7s ease;
+  --fundo: #e9f1f7; --superficie: #ffffff;
+  --texto: #10283d; --texto-2: #48617a;
+  --linha: #d3e0ea; --controle: #7590a6;
+  --acao: #0b5c9e; --acao-forte: #084a81; --acao-texto: #ffffff;
+  --erro: #b3261e;
+  --ceu-1: #ffffff; --ceu-2: #ffffff;
+  --sol: #f2a20c; --lua: #5a68a8;
+  --nuvem: #ffffff; --nuvem-borda: #8ba5ba; --nuvem-fundo: #a9bfd0;
+  --gota: #1f78c1; --nevoa: #7590a6;
 }
+[data-ceu="limpo"] { --ceu-1: #b9dcf7; --ceu-2: #d3eafb; }
+[data-ceu="noite"] { --ceu-1: #ccd3ee; --ceu-2: #dde2f5; }
+[data-ceu="nublado"] { --ceu-1: #d0dae2; --ceu-2: #dfe6ec; }
+[data-ceu="chuva"] { --ceu-1: #bdd3e4; --ceu-2: #d1e0eb; }
+[data-ceu="trovoada"] { --ceu-1: #cdcbe3; --ceu-2: #dcdaec; }
+[data-ceu="neve"] { --ceu-1: #d9ebf3; --ceu-2: #f5fafc; }
+[data-ceu] { --texto-2: #3a536a; --linha: rgba(16, 40, 61, 0.18); }
+
 @media (prefers-color-scheme: dark) {
   :root {
-    --topo: #000000; --base: #16181f;
-    --texto: #f5f5f7; --texto-2: #a9a9b0;
-    --linha: rgba(255, 255, 255, 0.16); --grupo: rgba(255, 255, 255, 0.07);
-    --vidro: rgba(60, 62, 72, 0.55); --vidro-borda: rgba(255, 255, 255, 0.22);
-    --vidro-solido: #2c2c30; --sombra: 0 10px 34px rgba(0, 0, 0, 0.45);
-    --foco: #6cb4ff;
+    --fundo: #0c1724; --superficie: #152536;
+    --texto: #eef5fb; --texto-2: #a6bbce;
+    --linha: #2a3f54; --controle: #6c88a1;
+    --acao: #8cc8f7; --acao-forte: #b3dbfb; --acao-texto: #0a2136;
+    --erro: #ffb4ab;
+    --ceu-1: #152536; --ceu-2: #152536;
+    --sol: #ffc247; --lua: #dfe4fb;
+    --nuvem: #d5e1eb; --nuvem-borda: #8fa7bb; --nuvem-fundo: #7c94a9;
+    --gota: #7cc0f5; --nevoa: #a6bbce;
   }
+  [data-ceu="limpo"] { --ceu-1: #15507f; --ceu-2: #173a59; }
+  [data-ceu="noite"] { --ceu-1: #222c5c; --ceu-2: #171f3d; }
+  [data-ceu="nublado"] { --ceu-1: #3a4b5b; --ceu-2: #273644; }
+  [data-ceu="chuva"] { --ceu-1: #23435c; --ceu-2: #1a2f42; }
+  [data-ceu="trovoada"] { --ceu-1: #3b3660; --ceu-2: #262441; }
+  [data-ceu="neve"] { --ceu-1: #35566a; --ceu-2: #243d4d; }
+  [data-ceu] { --texto-2: #c9d8e5; --linha: rgba(238, 245, 251, 0.22); }
 }
-
-/* O céu: a tela assume a cor do tempo na cidade buscada. */
-:root[data-ceu] {
-  color-scheme: dark;
-  --texto: #ffffff; --texto-2: rgba(255, 255, 255, 0.86);
-  --linha: rgba(255, 255, 255, 0.22); --grupo: rgba(0, 0, 0, 0.14);
-  --vidro: rgba(255, 255, 255, 0.13); --vidro-borda: rgba(255, 255, 255, 0.38);
-  --vidro-solido: #33414f; --sombra: 0 10px 34px rgba(0, 0, 0, 0.22);
-  --botao: #ffffff; --botao-texto: #14304f; --foco: #ffffff;
+@media (prefers-contrast: more) {
+  :root, [data-ceu] { --texto-2: var(--texto); --linha: var(--controle); }
 }
-:root[data-ceu="limpo"] { --topo: #174f91; --base: #2a6096; }
-:root[data-ceu="nublado"] { --topo: #43546a; --base: #4f5d6c; }
-:root[data-ceu="chuva"] { --topo: #26384c; --base: #465a6d; }
-:root[data-ceu="trovoada"] { --topo: #1f2036; --base: #454363; }
-:root[data-ceu="noite"] { --topo: #090e22; --base: #27335c; }
 
 * { box-sizing: border-box; }
-html { min-height: 100%; background: linear-gradient(var(--topo), var(--base)) fixed; }
+html { background: var(--fundo); -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; color: var(--texto); background: transparent;
-  font: 400 1.0625rem/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  margin: 0; color: var(--texto);
+  font: 400 1.0625rem/1.45 "Outfit Variable", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+h1, h2, p { margin: 0; }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+button { cursor: pointer; }
+button:disabled { cursor: progress; opacity: 0.7; }
+:focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, :root { transition: none !important; animation: none !important; }
+  * { transition: none !important; animation: none !important; }
 }
