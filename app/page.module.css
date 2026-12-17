@@ -86,12 +86,12 @@
 
 @media (min-width: 820px) {
   .page { padding-top: 40px; padding-inline: 32px; gap: 32px; }
-  .topo { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 32px; }
+  .topo { grid-template-columns: minmax(0, 1fr) minmax(300px, 35%); align-items: start; gap: 32px; }
   .topo h1 { padding-top: 34px; font-size: 1.875rem; }
-  .main { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; }
+  .main { grid-template-columns: minmax(0, 1fr) minmax(300px, 35%); gap: 32px; }
   .cartao { min-height: 480px; padding: 32px; }
   .local h2 { font-size: 2.125rem; }
-  .temp { font-size: 11rem; }
+  .temp { font-size: clamp(7rem, 13.5vw, 11rem); }
   .icone { width: 200px; }
   .aviso .icone { width: 168px; }
 }
