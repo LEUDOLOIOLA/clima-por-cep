@@ -2,10 +2,15 @@ import type { NextRequest } from "next/server";
 import { normalizarCep } from "@/lib/cep";
 import { banco } from "@/lib/db";
 import { ESTADOS } from "@/lib/estados";
+import { ipDoCliente, respostaLimite, verificarLimite } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 const LIMITE = 50;
+
+// Até 60 operações de favoritos por minuto por IP.
+const LIMITE_REQUISICOES = 60;
+const JANELA_MS = 60_000;
 
 function erro(mensagem: string, status: number) {
   return Response.json({ erro: mensagem }, { status });
@@ -16,7 +21,14 @@ function falha(e: unknown) {
   return erro("Não foi possível acessar os favoritos agora. Tente novamente.", 500);
 }
 
-export async function GET() {
+function limiteExcedido(request: NextRequest): Response | null {
+  const limite = verificarLimite(ipDoCliente(request), "favoritos", LIMITE_REQUISICOES, JANELA_MS);
+  return limite.permitido ? null : respostaLimite(limite.esperaSegundos);
+}
+
+export async function GET(request: NextRequest) {
+  const excesso = limiteExcedido(request);
+  if (excesso) return excesso;
   try {
     const sql = banco();
     const favoritos = await sql`
@@ -28,6 +40,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const excesso = limiteExcedido(request);
+  if (excesso) return excesso;
+
   const corpo = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const cep = typeof corpo?.cep === "string" ? normalizarCep(corpo.cep) : null;
   const cidade = typeof corpo?.cidade === "string" ? corpo.cidade.trim() : "";
@@ -57,6 +72,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const excesso = limiteExcedido(request);
+  if (excesso) return excesso;
+
   const cep = normalizarCep(request.nextUrl.searchParams.get("cep") ?? "");
   if (!cep) return erro("CEP inválido.", 400);
   try {

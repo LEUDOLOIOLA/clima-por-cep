@@ -1,9 +1,14 @@
 import type { NextRequest } from "next/server";
 import { normalizarCep } from "@/lib/cep";
 import { ESTADOS, simplificar } from "@/lib/estados";
+import { ipDoCliente, respostaLimite, verificarLimite } from "@/lib/rate-limit";
 import { descreverClima } from "@/lib/weather-codes";
 
 const TIMEOUT_MS = 8000;
+
+// Até 30 consultas de clima por minuto por IP.
+const LIMITE_REQUISICOES = 30;
+const JANELA_MS = 60_000;
 
 class ErroApi extends Error {
   constructor(
@@ -75,6 +80,11 @@ type Forecast = {
 };
 
 export async function GET(request: NextRequest) {
+  const limite = verificarLimite(ipDoCliente(request), "clima", LIMITE_REQUISICOES, JANELA_MS);
+  if (!limite.permitido) {
+    return respostaLimite(limite.esperaSegundos);
+  }
+
   try {
     const cep = normalizarCep(request.nextUrl.searchParams.get("cep") ?? "");
     if (!cep) {
@@ -131,26 +141,35 @@ export async function GET(request: NextRequest) {
 
     const c = clima.current;
     const u = clima.current_units;
-    return Response.json({
-      cep: `${cep.slice(0, 5)}-${cep.slice(5)}`,
-      cidade,
-      uf,
-      bairro: via.bairro || null,
-      atualizadoEm: c.time,
-      temperatura: c.temperature_2m,
-      sensacao: c.apparent_temperature,
-      umidade: c.relative_humidity_2m,
-      vento: c.wind_speed_10m,
-      unidades: {
-        temperatura: u?.temperature_2m ?? "°C",
-        sensacao: u?.apparent_temperature ?? "°C",
-        umidade: u?.relative_humidity_2m ?? "%",
-        vento: u?.wind_speed_10m ?? "km/h",
+    return Response.json(
+      {
+        cep: `${cep.slice(0, 5)}-${cep.slice(5)}`,
+        cidade,
+        uf,
+        bairro: via.bairro || null,
+        atualizadoEm: c.time,
+        temperatura: c.temperature_2m,
+        sensacao: c.apparent_temperature,
+        umidade: c.relative_humidity_2m,
+        vento: c.wind_speed_10m,
+        unidades: {
+          temperatura: u?.temperature_2m ?? "°C",
+          sensacao: u?.apparent_temperature ?? "°C",
+          umidade: u?.relative_humidity_2m ?? "%",
+          vento: u?.wind_speed_10m ?? "km/h",
+        },
+        codigo: c.weather_code,
+        dia: c.is_day === 1,
+        descricao: descreverClima(c.weather_code),
       },
-      codigo: c.weather_code,
-      dia: c.is_day === 1,
-      descricao: descreverClima(c.weather_code),
-    });
+      {
+        headers: {
+          // O clima muda devagar: 5 min de cache na CDN, servindo a versão
+          // anterior por até mais 10 enquanto uma nova é buscada.
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
+      },
+    );
   } catch (e) {
     if (e instanceof ErroApi) {
       return Response.json({ erro: e.message }, { status: e.status });
